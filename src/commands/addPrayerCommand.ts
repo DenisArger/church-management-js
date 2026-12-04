@@ -1,6 +1,7 @@
 import { CommandResult, PrayerFormState } from "../types";
 import { sendMessage } from "../services/telegramService";
 import { createWeeklyPrayerRecord, getWeeklyPrayerRecords } from "../services/notionService";
+import { executePrayerWeekCommand } from "./prayerWeekCommand";
 import { logInfo, logWarn, logError } from "../utils/logger";
 import {
   createWeeklyPrayerInput,
@@ -710,19 +711,6 @@ const handleConfirm = async (
     const result = await createWeeklyPrayerRecord(prayerInput);
 
     if (result.success) {
-      const successMessage = `
-✅ <b>Молитвенная запись успешно добавлена!</b>
-
-🙏 <b>Молитвенное лицо:</b> ${prayerInput.person}
-📝 <b>Тема:</b> ${prayerInput.topic}
-📅 <b>Период:</b> ${formatDateRange(prayerInput.dateStart, prayerInput.dateEnd)}
-🗓️ <b>Неделя:</b> ${
-        prayerInput.weekType === "current" ? "Текущая" : "Предстоящая"
-      }
-
-Запись сохранена в базе данных Notion.
-`;
-
       logInfo("Prayer record added successfully", {
         userId,
         chatId,
@@ -734,7 +722,8 @@ const handleConfirm = async (
       // Clear state
       await clearPrayerState(userId);
 
-      return await sendMessage(chatId, successMessage, { parse_mode: "HTML" });
+      // Show next week prayer list instead of success message
+      return await executePrayerWeekCommand(userId, chatId);
     } else {
       logWarn("Failed to add prayer record", { error: result.error });
       return await sendMessage(
