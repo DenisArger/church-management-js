@@ -40,5 +40,26 @@ describe("weeklyScheduleFormatter", () => {
       expect(out).toMatch(/Расписание|Молодежное|служений/i);
       expect(out).toMatch(/\d|январ|15/i);
     });
+
+    it("one service with description -> description not rendered", () => {
+      const info: WeeklyScheduleInfo = {
+        startDate: new Date(2025, 0, 13),
+        endDate: new Date(2025, 0, 19),
+        services: [
+          {
+            id: "2",
+            title: "Божественная литургия",
+            date: new Date(2025, 0, 15, 19, 0),
+            type: "service",
+            description: "Тема недели: прощение",
+            needsMailing: true,
+          },
+        ],
+      };
+      const out = formatWeeklyScheduleMessage(info);
+      expect(out).toContain("Божественная литургия");
+      expect(out).not.toContain("Тема недели: прощение");
+      expect(out).not.toMatch(/💬/);
+    });
   });
 });

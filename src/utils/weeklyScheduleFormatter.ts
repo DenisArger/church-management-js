@@ -87,11 +87,6 @@ const formatService = (service: any): string => {
   // Add service title
   serviceText += `${service.title}\n`;
 
-  // Add description if available
-  if (service.description) {
-    serviceText += `💬 ${service.description}\n`;
-  }
-
   // Add location if available
   if (service.location) {
     serviceText += `📍 Место проведения: ${service.location}\n`;
